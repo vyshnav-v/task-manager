@@ -6,7 +6,7 @@ const AuthLayout = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold text-white mb-2">
-            Task Manager Pro
+            Task Manager
           </h1>
           <p className="text-primary-100">
             Manage your tasks, projects, and more

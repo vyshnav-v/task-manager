@@ -133,7 +133,7 @@ const MainLayout = () => {
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
             <h1 className="text-xl font-bold text-primary-600">
-              Task Manager Pro
+              Task Manager
             </h1>
           </div>
 

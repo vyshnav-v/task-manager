@@ -400,7 +400,7 @@ const seedData = async () => {
     console.log("🔔 Creating notifications...");
     const notifications = await Notification.create([
       {
-        title: "Welcome to Task Manager Pro!",
+        title: "Welcome to Task Manager!",
         message:
           "Your account has been successfully created. Start by creating your first task!",
         type: "success",

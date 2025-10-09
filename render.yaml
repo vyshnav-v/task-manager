@@ -1,0 +1,24 @@
+# Render Blueprint for Task Manager
+# This file can be used to deploy to Render.com with one click
+
+services:
+  # Backend API Service
+  - type: web
+    name: taskmanager-backend
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: cd server && npm install && npm run build
+    startCommand: cd server && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false # User must provide via dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false # User must provide via dashboard
+    healthCheckPath: /api/health
