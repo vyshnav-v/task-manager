@@ -172,16 +172,20 @@ const ProductForm = ({
                   <X size={18} />
                 </button>
               </div>
-              {croppedImage && formData.imageUrl.startsWith("/uploads/") && (
-                <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
-                  ✅ Image uploaded to server (WebP format)
-                </p>
-              )}
-              {croppedImage && !formData.imageUrl.startsWith("/uploads/") && (
-                <p className="text-xs text-yellow-600 mt-2 flex items-center gap-1">
-                  ⏳ Uploading to server...
-                </p>
-              )}
+              {croppedImage &&
+                formData.imageUrl &&
+                formData.imageUrl.startsWith("/uploads/") && (
+                  <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+                    ✅ Image uploaded to server (WebP format)
+                  </p>
+                )}
+              {croppedImage &&
+                formData.imageUrl &&
+                !formData.imageUrl.startsWith("/uploads/") && (
+                  <p className="text-xs text-yellow-600 mt-2 flex items-center gap-1">
+                    ⏳ Uploading to server...
+                  </p>
+                )}
             </div>
           ) : (
             <label className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary-500 hover:bg-gray-50 transition-colors">

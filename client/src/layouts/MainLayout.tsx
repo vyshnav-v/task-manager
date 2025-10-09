@@ -132,9 +132,7 @@ const MainLayout = () => {
             >
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
-            <h1 className="text-xl font-bold text-primary-600">
-              Task Manager
-            </h1>
+            <h1 className="text-xl font-bold text-primary-600">Task Manager</h1>
           </div>
 
           <div className="flex items-center gap-4">
