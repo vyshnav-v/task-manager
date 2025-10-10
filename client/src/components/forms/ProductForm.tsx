@@ -4,7 +4,8 @@ import ImageCropper from "../ImageCropper";
 import Modal from "../Modal";
 import { convertToWebP } from "../../utils/imageUtils";
 import toast from "react-hot-toast";
-
+const SOCKET_URL =
+  import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5000";
 interface ProductFormProps {
   formData: {
     name: string;
@@ -39,7 +40,7 @@ const ProductForm = ({
   useEffect(() => {
     if (formData.imageUrl && formData.imageUrl.startsWith("/uploads/")) {
       // Construct full URL for existing images from server
-      setSelectedImage(`http://localhost:5000${formData.imageUrl}`);
+      setSelectedImage(`${SOCKET_URL}${formData.imageUrl}`);
     } else if (formData.imageUrl && formData.imageUrl.startsWith("blob:")) {
       // Keep blob URLs as is (during upload)
       setSelectedImage(formData.imageUrl);

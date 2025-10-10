@@ -1,6 +1,10 @@
 import { Response } from "express";
 import Task from "../models/Task";
 import Category from "../models/Category";
+import Product from "../models/Product";
+import Post from "../models/Post";
+import Event from "../models/Event";
+import ShortUrl from "../models/ShortUrl";
 import { AuthRequest } from "../types";
 
 export const getDashboardStats = async (
@@ -74,9 +78,26 @@ export const getDashboardStats = async (
       user: req.user.userId,
     });
 
+    // Other statistics (Products, Posts, Events, URLs)
+    const totalProducts = await Product.countDocuments();
+    const totalPosts = await Post.countDocuments({ published: true });
+    const totalEvents = await Event.countDocuments({ user: req.user.userId });
+    const totalUrls = await ShortUrl.countDocuments({ user: req.user.userId });
+
     res.status(200).json({
       success: true,
       data: {
+        // Flattened structure to match frontend expectations
+        totalTasks,
+        completedTasks,
+        inProgressTasks,
+        pendingTasks,
+        totalProducts,
+        totalPosts,
+        totalEvents,
+        totalUrls,
+        recentTasks,
+        // Additional nested data for advanced features
         tasks: {
           total: totalTasks,
           completed: completedTasks,
@@ -96,7 +117,6 @@ export const getDashboardStats = async (
           total: totalCategories,
           byCategory: tasksByCategory,
         },
-        recentTasks,
       },
     });
   } catch (error: any) {

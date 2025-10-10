@@ -1,46 +1,96 @@
 import React from "react";
 import { Plus, Edit, Trash2, FileText } from "lucide-react";
 import { blogService } from "../services/blogService";
-import Pagination from "../components/Pagination";
 import Modal from "../components/Modal";
 import { BlogPostForm } from "../components/forms";
 import LoadingSkeleton from "../components/LoadingSkeleton";
 import EmptyState from "../components/EmptyState";
-import { useModal, useFetch, useCRUD, usePagination } from "../hooks";
+import InfiniteScrollLoader from "../components/InfiniteScrollLoader";
+import { useModal, useCRUD, useInfiniteScroll } from "../hooks";
 import type { Post } from "../types";
 
 const Blog = () => {
   const modal = useModal<Post>();
-  const pagination = usePagination({ initialPage: 1, pageSize: 9 });
+  const [allPosts, setAllPosts] = React.useState<Post[]>([]);
+  const [page, setPage] = React.useState(1);
+  const [hasMore, setHasMore] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [isInitialLoad, setIsInitialLoad] = React.useState(true);
 
-  const {
-    data: posts,
-    isLoading,
-    refetch,
-  } = useFetch<Post[]>({
-    fetchFn: () =>
-      blogService.getPosts({
-        page: pagination.currentPage,
-        limit: pagination.pageSize,
-      }),
-    dependencies: [pagination.currentPage],
-  });
+  const POSTS_PER_PAGE = 9;
 
-  // Update pagination count when posts data changes
+  // Load initial posts
   React.useEffect(() => {
-    if (posts) {
-      if (posts.length === pagination.pageSize) {
-        // There might be more pages
-        pagination.setTotalPages(pagination.currentPage + 1);
-      } else {
-        // This is the last page
-        const actualTotal =
-          (pagination.currentPage - 1) * pagination.pageSize + posts.length;
-        pagination.updateTotalCount(actualTotal);
-      }
-    }
+    const initLoad = async () => {
+      await loadPosts(1, true);
+    };
+    initLoad();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [posts]);
+  }, []);
+
+  const loadPosts = React.useCallback(
+    async (pageNum: number, isInitial: boolean = false) => {
+      // Prevent duplicate loading
+      if (isInitial && isInitialLoad && allPosts.length > 0) {
+        return;
+      }
+      if (!isInitial && isLoading) {
+        return;
+      }
+
+      if (isInitial) {
+        setIsInitialLoad(true);
+      } else {
+        setIsLoading(true);
+      }
+
+      try {
+        const response = await blogService.getPosts({
+          page: pageNum,
+          limit: POSTS_PER_PAGE,
+        });
+
+        if (response.data && Array.isArray(response.data)) {
+          const newPosts = response.data;
+          if (isInitial) {
+            setAllPosts(newPosts);
+          } else {
+            // Filter out duplicates based on _id
+            setAllPosts((prev) => {
+              const existingIds = new Set(prev.map((p) => p._id));
+              const uniqueNewPosts = newPosts.filter(
+                (p) => !existingIds.has(p._id)
+              );
+              return [...prev, ...uniqueNewPosts];
+            });
+          }
+
+          setHasMore((response as any).pagination?.hasNextPage || false);
+          setPage(pageNum);
+        }
+      } catch (error) {
+        console.error("Error loading posts:", error);
+      } finally {
+        setIsInitialLoad(false);
+        setIsLoading(false);
+      }
+    },
+    [isLoading, isInitialLoad, allPosts.length]
+  );
+
+  const refetch = React.useCallback(() => {
+    // Clear all state before refetching
+    setAllPosts([]);
+    setPage(1);
+    setHasMore(true);
+    setIsLoading(false);
+    setIsInitialLoad(true);
+
+    // Use setTimeout to ensure state is cleared before loading
+    setTimeout(() => {
+      loadPosts(1, true);
+    }, 0);
+  }, [loadPosts]);
 
   const crud = useCRUD<Post>({
     createFn: (data) => blogService.createPost(data as any),
@@ -52,6 +102,18 @@ const Blog = () => {
       updateSuccess: "Post updated successfully!",
       deleteSuccess: "Post deleted successfully!",
     },
+  });
+
+  // Infinite scroll hook
+  const { loadMoreRef } = useInfiniteScroll({
+    hasMore,
+    isLoading,
+    onLoadMore: () => {
+      if (!isLoading && hasMore) {
+        loadPosts(page + 1, false);
+      }
+    },
+    threshold: 200,
   });
 
   const handleOpenModal = (post?: Post) => {
@@ -78,7 +140,10 @@ const Blog = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Blog</h1>
-          <p className="text-gray-600 mt-2">Create and manage blog posts</p>
+          <p className="text-gray-600 mt-2">
+            Create and manage blog posts
+            {allPosts.length > 0 && ` • ${allPosts.length} posts loaded`}
+          </p>
         </div>
         <button onClick={() => handleOpenModal()} className="btn-primary">
           <Plus size={20} className="inline mr-2" />
@@ -88,9 +153,9 @@ const Blog = () => {
 
       {/* Posts Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {isLoading ? (
+        {isInitialLoad ? (
           <LoadingSkeleton count={6} type="card" />
-        ) : !posts || posts.length === 0 ? (
+        ) : allPosts.length === 0 ? (
           <EmptyState
             icon={FileText}
             title="No posts yet"
@@ -101,45 +166,46 @@ const Blog = () => {
             }}
           />
         ) : (
-          posts.map((post) => (
-            <div key={post._id} className="card-hover">
-              <h3 className="text-xl font-bold mb-2 line-clamp-2">
-                {post.title}
-              </h3>
-              <p className="text-gray-600 mb-4 line-clamp-3">{post.content}</p>
-              <div className="text-sm text-gray-500 mb-4">
-                By {post.author?.username || "Unknown"} •{" "}
-                {new Date(post.createdAt).toLocaleDateString()}
+          <>
+            {allPosts.map((post) => (
+              <div key={post._id} className="card-hover">
+                <h3 className="text-xl font-bold mb-2 line-clamp-2">
+                  {post.title}
+                </h3>
+                <p className="text-gray-600 mb-4 line-clamp-3">
+                  {post.content}
+                </p>
+                <div className="text-sm text-gray-500 mb-4">
+                  By {post.author?.username || "Unknown"} •{" "}
+                  {new Date(post.createdAt).toLocaleDateString()}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleOpenModal(post)}
+                    className="btn-secondary text-sm flex-1"
+                  >
+                    <Edit size={16} className="inline mr-1" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => crud.remove(post._id)}
+                    className="btn-danger text-sm"
+                    disabled={crud.isDeleting}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => handleOpenModal(post)}
-                  className="btn-secondary text-sm flex-1"
-                >
-                  <Edit size={16} className="inline mr-1" />
-                  Edit
-                </button>
-                <button
-                  onClick={() => crud.remove(post._id)}
-                  className="btn-danger text-sm"
-                  disabled={crud.isDeleting}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-          ))
+            ))}
+          </>
         )}
       </div>
 
-      {/* Pagination */}
-      {!isLoading && pagination.totalPages > 1 && (
-        <Pagination
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          onPageChange={pagination.goToPage}
-          isLoading={isLoading}
-        />
+      {/* Infinite Scroll Loader */}
+      {!isInitialLoad && (
+        <div ref={loadMoreRef}>
+          <InfiniteScrollLoader isLoading={isLoading} hasMore={hasMore} />
+        </div>
       )}
 
       {/* Create/Edit Modal */}

@@ -30,60 +30,6 @@ import FileManager from "./pages/FileManager.tsx";
 import URLShortener from "./pages/URLShortener.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
-// Redirect handler for short URLs
-const RedirectHandler = () => {
-  const [status, setStatus] = useState<"loading" | "error">("loading");
-
-  useEffect(() => {
-    const path = window.location.pathname;
-    const redirect = async () => {
-      try {
-        // Call backend to get the original URL and redirect
-        const response = await fetch(`http://localhost:5000${path}`, {
-          method: "GET",
-          redirect: "manual", // Don't follow redirects automatically
-        });
-
-        if (response.type === "opaqueredirect" || response.status === 0) {
-          // Redirect happened successfully, let browser handle it
-          window.location.href = `http://localhost:5000${path}`;
-        } else {
-          // For non-redirect responses, redirect to backend anyway
-          window.location.href = `http://localhost:5000${path}`;
-        }
-      } catch (error) {
-        console.error("Redirect error:", error);
-        setStatus("error");
-      }
-    };
-
-    redirect();
-  }, []);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        {status === "loading" ? (
-          <>
-            <Loader2
-              size={48}
-              className="animate-spin text-primary-600 mx-auto mb-4"
-            />
-            <p className="text-gray-600">Redirecting...</p>
-          </>
-        ) : (
-          <>
-            <p className="text-red-600 font-bold mb-2">Redirect Failed</p>
-            <p className="text-gray-600">
-              Unable to redirect to the destination URL
-            </p>
-          </>
-        )}
-      </div>
-    </div>
-  );
-};
-
 function App() {
   const { isAuthenticated, checkAuth } = useAuthStore();
   const [isInitializing, setIsInitializing] = useState(true);
@@ -158,9 +104,6 @@ function App() {
             <Route path="/files" element={<FileManager />} />
             <Route path="/urls" element={<URLShortener />} />
           </Route>
-
-          {/* Short URL Redirect Route */}
-          <Route path="/s/:shortCode" element={<RedirectHandler />} />
 
           {/* Default Redirect */}
           <Route

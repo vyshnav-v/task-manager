@@ -25,7 +25,7 @@ export const getPosts = async (
     const total = await Post.countDocuments(filter);
     const posts = await Post.find(filter)
       .populate("author", "username email")
-      .sort({ [sort]: order === "asc" ? 1 : -1 })
+      .sort({ [sort]: order === "asc" ? 1 : -1, _id: -1 })
       .skip(skip)
       .limit(limit);
 

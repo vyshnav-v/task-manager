@@ -28,7 +28,7 @@ export const getRoomMessages = async (
     const total = await Message.countDocuments({ room });
     const messages = await Message.find({ room })
       .populate("sender", "username email")
-      .sort({ createdAt: 1 }) // Sort ascending (oldest first) so latest messages are at the end of array
+      .sort({ createdAt: -1 }) // Sort descending (newest first) for pagination
       .skip(skip)
       .limit(limit);
 
