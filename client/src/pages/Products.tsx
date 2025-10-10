@@ -332,7 +332,7 @@ const Products = () => {
                     src={
                       product.imageUrl.startsWith("http")
                         ? product.imageUrl
-                        : `http://localhost:5000${product.imageUrl}`
+                        : `${import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5000"}${product.imageUrl}`
                     }
                     alt={product.name}
                     className="w-full h-full object-cover"

@@ -170,7 +170,7 @@ const Cart = () => {
                       src={
                         item.product.imageUrl.startsWith("http")
                           ? item.product.imageUrl
-                          : `http://localhost:5000${item.product.imageUrl}`
+                          : `${import.meta.env.VITE_API_URL?.replace("/api", "") || "http://localhost:5000"}${item.product.imageUrl}`
                       }
                       alt={item.product.name}
                       className="w-full h-full object-cover"

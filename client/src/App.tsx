@@ -28,6 +28,7 @@ import Chat from "./pages/Chat.tsx";
 import Events from "./pages/Events.tsx";
 import FileManager from "./pages/FileManager.tsx";
 import URLShortener from "./pages/URLShortener.tsx";
+import NotFound from "./pages/NotFound.tsx";
 
 // Redirect handler for short URLs
 const RedirectHandler = () => {
@@ -168,6 +169,9 @@ function App() {
               <Navigate to={isAuthenticated ? "/dashboard" : "/login"} />
             }
           />
+
+          {/* 404 Not Found - Catch all */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
 

@@ -84,11 +84,20 @@ const FileManager = () => {
 
   const handleDownload = async (file: FileUpload) => {
     try {
+      // Use the API base URL from environment or axios defaults
+      const apiBaseUrl =
+        import.meta.env.VITE_API_URL?.replace("/api", "") ||
+        "http://localhost:5000";
       const fileUrl = file.url
-        ? `http://localhost:5000${file.url}`
-        : `http://localhost:5000/uploads/${file.filename}`;
+        ? `${apiBaseUrl}${file.url}`
+        : `${apiBaseUrl}/uploads/${file.filename}`;
 
       const response = await fetch(fileUrl);
+
+      if (!response.ok) {
+        throw new Error(`Failed to download file: ${response.statusText}`);
+      }
+
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -160,9 +169,12 @@ const FileManager = () => {
           files.map((file) => {
             const Icon = getFileIcon(file.mimetype);
             const isImage = file.mimetype?.startsWith("image/");
+            const apiBaseUrl =
+              import.meta.env.VITE_API_URL?.replace("/api", "") ||
+              "http://localhost:5000";
             const fileUrl = file.url
-              ? `http://localhost:5000${file.url}`
-              : `http://localhost:5000/uploads/${file.filename}`;
+              ? `${apiBaseUrl}${file.url}`
+              : `${apiBaseUrl}/uploads/${file.filename}`;
 
             return (
               <div
@@ -316,9 +328,12 @@ const EditFileForm = ({
   if (!file) return null;
 
   const isImage = file.mimetype?.startsWith("image/");
+  const apiBaseUrl =
+    import.meta.env.VITE_API_URL?.replace("/api", "") ||
+    "http://localhost:5000";
   const fileUrl = file.url
-    ? `http://localhost:5000${file.url}`
-    : `http://localhost:5000/uploads/${file.filename}`;
+    ? `${apiBaseUrl}${file.url}`
+    : `${apiBaseUrl}/uploads/${file.filename}`;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
