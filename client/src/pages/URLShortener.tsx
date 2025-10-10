@@ -91,18 +91,16 @@ const URLShortener = () => {
         <p className="text-gray-600 mt-2">Create and manage short URLs</p>
       </div>
 
-      {/* Create URL Form - Admin Only */}
-      {isAdmin && (
-        <div className="card">
-          <h2 className="text-xl font-semibold mb-4">Shorten a URL</h2>
-          <URLShortenerForm
-            formData={formData}
-            isSubmitting={isSubmitting}
-            onChange={handleFormChange}
-            onSubmit={handleShorten}
-          />
-        </div>
-      )}
+      {/* Create URL Form - Available to All Users */}
+      <div className="card">
+        <h2 className="text-xl font-semibold mb-4">Shorten a URL</h2>
+        <URLShortenerForm
+          formData={formData}
+          isSubmitting={isSubmitting}
+          onChange={handleFormChange}
+          onSubmit={handleShorten}
+        />
+      </div>
 
       {/* URLs List */}
       <div className="card">

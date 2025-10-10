@@ -143,12 +143,10 @@ const FileManager = () => {
             {files && ` (${files.length} files)`}
           </p>
         </div>
-        {isAdmin && (
-          <button onClick={() => uploadModal.open()} className="btn-primary">
-            <Upload size={20} className="inline mr-2" />
-            Upload File
-          </button>
-        )}
+        <button onClick={() => uploadModal.open()} className="btn-primary">
+          <Upload size={20} className="inline mr-2" />
+          Upload File
+        </button>
       </div>
 
       {/* Files Grid */}
